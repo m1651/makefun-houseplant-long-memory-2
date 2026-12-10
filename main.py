@@ -17,7 +17,25 @@ NOTE = (
 OUTPUT_PATH = os.environ.get("OUTPUT_PATH", "/output/entry.txt")
 
 
+def validate_note(note: str) -> None:
+    """Check the note against the competition gate before it is written.
+
+    The gate requires /output/entry.txt to be UTF-8 text of 1 to 200
+    characters, not only white space, on exactly one line.
+    """
+    if not note.strip():
+        raise ValueError("note is empty or only whitespace")
+    if "\n" in note or "\r" in note:
+        raise ValueError("note must be exactly one line")
+    if not 1 <= len(note) <= 200:
+        raise ValueError(
+            f"note is {len(note)} characters, outside the 1-200 gate"
+        )
+    note.encode("utf-8")  # raises if the note is not valid UTF-8 text
+
+
 def main() -> None:
+    validate_note(NOTE)
     path = Path(OUTPUT_PATH)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(NOTE + "\n", encoding="utf-8")
